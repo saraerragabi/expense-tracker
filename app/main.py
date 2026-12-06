@@ -41,3 +41,14 @@ def delete_expense(expense_id: int, db: Session = Depends(get_db)):
     db.delete(expense)
     db.commit()
     return {"deleted": expense_id}
+
+@app.put("/expenses/{expense_id}")
+def update_expense(expense_id: int, data: ExpenseIn, db: Session = Depends(get_db)):
+    expense = db.get(Expense, expense_id)
+    if not expense:
+        raise HTTPException(status_code=404, detail="Not found")
+    for key, value in data.model_dump().items():
+        setattr(expense, key, value)
+    db.commit()
+    db.refresh(expense)
+    return expense
